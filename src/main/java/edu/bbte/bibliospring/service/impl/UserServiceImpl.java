@@ -2,12 +2,16 @@ package edu.bbte.bibliospring.service.impl;
 
 import edu.bbte.bibliospring.model.User;
 import edu.bbte.bibliospring.repository.UserRepository;
+import edu.bbte.bibliospring.service.ServiceException;
 import edu.bbte.bibliospring.service.UserService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class UserServiceImpl implements UserService {
     @Autowired
@@ -20,7 +24,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<User> findAll() {
-        return userRepository.findAll();
+        try {
+            return userRepository.findAll();
+        } catch (DataAccessException ex) {
+            log.error("Error retrieving all users", ex);
+            throw new ServiceException("Error retrieving all users", ex);
+        }
     }
 
     @Override
